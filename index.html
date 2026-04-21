@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multimodal Accessible Textbook Assistant</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            200: '#c7d2fe',
+                            300: '#a5b4fc',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            800: '#3730a3',
+                            900: '#312e81',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50 min-h-screen">
+    <!-- Skip to content link -->
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+
+    <!-- Header with glassmorphism -->
+    <header role="banner" class="sticky top-0 z-40 backdrop-blur-xl bg-white/90 border-b border-gray-200/50 shadow-lg">
+        <div class="container mx-auto px-6 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-gradient-to-br from-primary-600 to-primary-700 rounded-2xl flex items-center justify-center text-3xl shadow-xl transform hover:scale-105 transition-transform">
+                        📚
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold text-primary-600">
+                            Textbook Assistant
+                        </h1>
+                        <p class="text-lg text-gray-600">AI-Powered Learning Companion</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <button onclick="showSettings()" 
+                            class="px-4 py-2 rounded-xl bg-white border-2 border-gray-200 hover:border-primary-300 hover:shadow-lg transition-all duration-200 flex items-center gap-2 font-medium">
+                        <span>⚙️</span>
+                        <span class="hidden md:inline">Settings</span>
+                    </button>
+                    <button onclick="showQuickTips()" 
+                            class="px-4 py-2 rounded-xl bg-gradient-to-r from-primary-600 to-primary-700 text-white hover:shadow-xl transition-all duration-200 flex items-center gap-2 font-semibold transform hover:scale-105">
+                        <span>💡</span>
+                        <span class="hidden md:inline">Quick Tips</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content" class="container mx-auto px-6 py-8 max-w-7xl">
+        <!-- Hero Section with Upload -->
+        <div id="hero-section" class="mb-8">
+            <div class="text-center mb-12">
+                <h2 class="text-5xl md:text-6xl font-extrabold text-gray-900 mb-6 leading-tight">
+                    Transform Your<br>
+                    <span class="bg-gradient-to-r from-primary-600 to-primary-700 bg-clip-text text-transparent">Learning Experience</span>
+                </h2>
+                <p class="text-2xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Upload textbook pages → Get instant explanations in your age level → Listen with audio
+                </p>
+            </div>
+
+            <!-- HUGE Enhanced Upload Area -->
+            <div class="max-w-5xl mx-auto">
+                <div id="drop-zone" 
+                     class="relative group cursor-pointer"
+                     onclick="document.getElementById('file-input').click()"
+                     ondrop="handleDrop(event)" 
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)">
+                    <div class="bg-gradient-to-br from-white to-primary-50/30 rounded-3xl border-4 border-dashed border-gray-300 p-20 text-center hover:border-primary-500 hover:bg-primary-50/50 transition-all duration-300 shadow-2xl hover:shadow-primary-200 hover:scale-[1.02]" style="min-height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                        <div class="mb-8">
+                            <div class="w-32 h-32 mx-auto bg-gradient-to-br from-primary-100 to-primary-200 rounded-full flex items-center justify-center text-7xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-300 shadow-xl">
+                                📄
+                            </div>
+                        </div>
+                        <h3 class="text-4xl font-bold text-gray-900 mb-4">Drop your textbook pages here</h3>
+                        <p class="text-xl text-gray-600 mb-6">or click anywhere to browse files</p>
+                        <div class="flex items-center gap-4 text-gray-500">
+                            <span class="px-4 py-2 bg-white rounded-full text-sm font-medium shadow-md">📸 JPG</span>
+                            <span class="px-4 py-2 bg-white rounded-full text-sm font-medium shadow-md">🖼️ PNG</span>
+                            <span class="px-4 py-2 bg-white rounded-full text-sm font-medium shadow-md">📑 PDF</span>
+                        </div>
+                        <input type="file" id="file-input" multiple accept="image/*,application/pdf" 
+                               onchange="handleFiles(this.files)" class="hidden">
+                    </div>
+                </div>
+
+                <!-- Quick Demo Button - PINK GRADIENT -->
+                <div class="text-center mt-8">
+                    <button onclick="loadDemoPages()" 
+                            class="px-12 py-5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xl font-bold hover:shadow-2xl hover:shadow-pink-300 transition-all duration-200 transform hover:scale-105 hover:-translate-y-1">
+                        ⚡ Try Demo Pages
+                    </button>
+                    <p class="text-base text-gray-600 mt-4 font-medium">See the full experience in 10 seconds • No upload needed</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area (Hidden until files uploaded) -->
+        <div id="main-content-area" class="hidden">
+            <!-- Age Level Selector Card -->
+            <div class="bg-white rounded-2xl shadow-lg p-6 mb-6 border border-gray-100">
+                <label for="age-select" class="block text-sm font-semibold text-gray-700 mb-3">
+                    🎯 Explanation Level
+                </label>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <button onclick="setAgeLevel('age8')" id="age-btn-8" 
+                            class="age-level-btn px-4 py-3 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-left">
+                        <div class="font-semibold text-gray-900">Age 8</div>
+                        <div class="text-xs text-gray-600">Simple & Fun</div>
+                    </button>
+                    <button onclick="setAgeLevel('age12')" id="age-btn-12" 
+                            class="age-level-btn px-4 py-3 rounded-xl border-2 border-blue-500 bg-blue-50 transition-all duration-200 text-left">
+                        <div class="font-semibold text-gray-900">Age 12</div>
+                        <div class="text-xs text-gray-600">Clear & Detailed</div>
+                    </button>
+                    <button onclick="setAgeLevel('age16')" id="age-btn-16" 
+                            class="age-level-btn px-4 py-3 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-left">
+                        <div class="font-semibold text-gray-900">Age 16</div>
+                        <div class="text-xs text-gray-600">Academic</div>
+                    </button>
+                    <button onclick="setAgeLevel('adult')" id="age-btn-adult" 
+                            class="age-level-btn px-4 py-3 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200 text-left">
+                        <div class="font-semibold text-gray-900">Adult</div>
+                        <div class="text-xs text-gray-600">Professional</div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Grid Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Left Column: Pages & Viewer -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- Thumbnails -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <span>📑</span> Your Pages
+                        </h2>
+                        <div id="thumbnail-grid" class="grid grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                            <!-- Thumbnails will be inserted here -->
+                        </div>
+                    </div>
+
+                    <!-- Page Viewer -->
+                    <div class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-900" id="viewer-title">
+                                <span>👁️</span> Page Viewer
+                            </h2>
+                            <div class="flex items-center gap-2">
+                                <div class="flex items-center gap-2 bg-gray-100 rounded-lg p-1"></div>
+                                    <button onclick="zoomOut()" 
+                                            class="px-3 py-1 rounded-md hover:bg-white transition-colors" 
+                                            aria-label="Zoom out">−</button>
+                                    <span id="zoom-level" class="px-3 py-1 text-sm font-medium">100%</span>
+                                    <button onclick="zoomIn()" 
+                                            class="px-3 py-1 rounded-md hover:bg-white transition-colors"
+                                            aria-label="Zoom in">+</button>
+                                </div>
+                                <button onclick="toggleRegionSelect()" id="region-select-btn"
+                                        class="px-3 py-1 bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors text-sm font-medium"
+                                        aria-label="Toggle region selection">
+                                    🎯 Select Region
+                                </button>
+                            </div>
+                        </div>
+                        <div id="viewer-container" class="relative overflow-auto border-2 border-gray-200 rounded-xl bg-gray-50" 
+                             style="max-height: 600px;"
+                             onmousedown="startRegionSelect(event)"
+                             onmousemove="updateRegionSelect(event)"
+                             onmouseup="endRegionSelect(event)">
+                            <img id="page-image" src="" alt="Textbook page" class="max-w-full transition-transform duration-200" style="display: none;">
+                            <canvas id="region-canvas" style="position: absolute; top: 0; left: 0; pointer-events: none; display: none;"></canvas>
+                            <div id="no-page" class="p-16 text-center text-gray-400">
+                                <div class="text-6xl mb-4">📖</div>
+                                <p class="text-lg font-medium">No page selected</p>
+                                <p class="text-sm mt-2">Upload or select a page to begin</p>
+                            </div>
+                        </div>
+                        <div id="region-info" class="mt-2 text-sm text-gray-600 hidden" role="status" aria-live="polite">
+                            <span class="font-medium">Selected region:</span> <span id="region-coords"></span>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-2">
+                            💡 Click "Select Region" then drag on the image to highlight a specific area
+                        </p>
+                    </div>
+
+                    <!-- OCR Results -->
+                    <div class="bg-white rounded-2xl shadow-lg border border-gray-100 overflow-hidden">
+                        <button onclick="toggleOCR()" 
+                                class="w-full px-6 py-4 flex items-center justify-between hover:bg-gray-50 transition-colors">
+                            <h3 class="font-semibold text-gray-900 flex items-center gap-2">
+                                <span>🔍</span> Extracted Text
+                            </h3>
+                            <span id="ocr-toggle" class="text-gray-400">▼</span>
+                        </button>
+                        <div id="ocr-content" class="px-6 pb-6">
+                            <div id="ocr-loading" class="text-center py-12 hidden">
+                                <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-blue-500 border-t-transparent"></div>
+                                <p class="mt-4 text-gray-600 font-medium">Extracting text...</p>
+                                <p id="ocr-progress" class="text-sm text-gray-500 mt-2">0%</p>
+                            </div>
+                            <div id="ocr-text" class="bg-gray-50 p-4 rounded-xl border border-gray-200 whitespace-pre-wrap font-mono text-sm hidden"></div>
+                            <p id="ocr-empty" class="text-gray-500 text-center py-8">
+                                Select a page and click "Explain" to extract text
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Explanation & Controls -->
+                <div class="space-y-6">
+                    <!-- Explanation Panel -->
+                    <div class="bg-gradient-to-br from-white to-blue-50 rounded-2xl shadow-lg p-6 border border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-lg font-semibold text-gray-900 flex items-center gap-2">
+                                <span>💡</span> Explanation
+                            </h2>
+                            <div id="explanation-controls" class="hidden flex gap-2"></div>
+                            <p clbutton onclick="simplifyExplanation()" id="simplify-btn"
+                                        class="px-3 py-1 text-sm bg-blue-100 text-blue-700 rounded-lg hover:bg-blue-200 transition-colors">
+                                    📉 Simplify
+                                </button>
+                                <button onclick="expandExplanation()" id="expand-btn"
+                                        class="px-3 py-1 text-sm bg-purple-100 text-purple-700 rounded-lg hover:bg-purple-200 transition-colors">
+                                    📈 Expand
+                                </button>
+                            </div>
+                        </div>
+                        <div id="explanation-empty" class="text-center py-8">
+                            <div class="text-5xl mb-4">🎯</div>
+                            <p class="text-gray-600 mb-6">Select a page to get started</p>
+                            <button onclick="generateExplanation()" 
+                                    class="px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-lg font-semibold rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-105">
+                                ✨ Explain This Page
+                            </button>
+                        </div>
+                        <div id="explanation-content" class="hidden">
+                            <div id="explanation-text" class="prose prose-sm max-w-none text-gray-700 leading-relaxed"></div>
+                            <div id="highlight-sync-indicator" class="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg hidden">
+                                <div class="flex items-center gap-2 text-sm text-yellow-800">
+                                    <span class="animate-pulse">🔆</span>
+                                    <span>Word highlighting active during audio playback</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Audio Player -->
+                    <div id="audio-player" class="bg-gradient-to-br from-purple-50 to-pink-50 rounded-2xl shadow-lg p-6 border border-purple-100 hidden">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <span>🔊</span> Audio Player
+                        </h3>
+                        <div class="flex items-center justify-center gap-4 mb-6">
+                            <button onclick="playAudio()" id="play-btn"
+                                    class="w-16 h-16 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-full shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-110 flex items-center justify-center text-2xl">
+                                ▶
+                            </button>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">
+                                    Speed: <span id="speed-value" class="font-semibold text-purple-600">1.0</span>x
+                                </label>
+                                <input type="range" id="speed-slider" min="0.5" max="2.0" step="0.1" value="1.0" 
+                                       oninput="updateSpeed(this.value)" 
+                                       class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-purple-600">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Feedback Panel -->
+                    <div id="feedback-panel" class="bg-gradient-to-br from-yellow-50 to-orange-50 rounded-2xl shadow-lg p-6 border border-yellow-100 hidden">
+                        <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <span>⭐</span> How was this?
+                        </h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="giveFeedback('too-fast')" 
+                                    class="px-4 py-3 bg-white hover:bg-yellow-100 border-2 border-yellow-200 rounded-xl text-sm font-medium transition-all duration-200 hover:shadow-md">
+                                ⚡ Too Fast
+                            </button>
+                            <button onclick="giveFeedback('too-slow')" 
+                                    class="px-4 py-3 bg-white hover:bg-yellow-100 border-2 border-yellow-200 rounded-xl text-sm font-medium transition-all duration-200 hover:shadow-md">
+                                🐌 Too Slow
+                            </button>
+                            <button onclick="giveFeedback('too-advanced')" 
+                                    class="px-4 py-3 bg-white hover:bg-yellow-100 border-2 border-yellow-200 rounded-xl text-sm font-medium transition-all duration-200 hover:shadow-md">
+                                🎓 Too Advanced
+                            </button>
+                            <button onclick="giveFeedback('too-simple')" 
+                                    class="px-4 py-3 bg-white hover:bg-yellow-100 border-2 border-yellow-200 rounded-xl text-sm font-medium transition-all duration-200 hover:shadow-md">
+                                👶 Too Simple
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Export Panel -->
+                    <div id="export-panel" class="bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hidden">
+                        <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <span>📥</span> Export
+                        </h3>
+                        <div class="space-y-2">
+                            <button onclick="downloadTranscript()" 
+                                    class="w-full px-4 py-3 bg-gradient-to-r from-green-600 to-emerald-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2">
+                                <span>📄</span> Download Transcript (.txt)
+                            </button>
+                            <button onclick="downloadHighlights()" 
+                                    class="w-full px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2">
+                                <span>🎯</span> Export Highlights (.json)
+                            </button>
+                            <button onclick="showAudioExportInfo()" 
+                                    class="w-full px-4 py-3 bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2">
+                                <span>🔊</span> Download Audio (.wav)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Session History -->
+                    <div class="bg-gradient-to-br from-gray-50 to-gray-100 rounded-2xl shadow-lg p-6 border border-gray-200">
+                        <h3 class="font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                            <span>📜</span> Recent Sessions
+                        </h3>
+                        <div id="session-history" class="space-y-2">
+                            <p class="text-sm text-gray-500 text-center py-4">No history yet</p>
+                        </div>
+                        <div class="mt-4 pt-4 border-t border-gray-300">
+                            <div class="flex items-center gap-2 text-sm text-gray-600">
+                                <span>👤</span>
+                                <span class="font-medium">Guest User</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Q&A Chat -->
+            <div id="chat-panel" class="mt-6 bg-white rounded-2xl shadow-lg p-6 border border-gray-100 hidden">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+                    <span>💬</span> Ask Questions
+                </h3>
+                <div id="chat-messages" class="overflow-y-auto mb-4 space-y-3 min-h-[200px] max-h-[400px] p-4 bg-gray-50 rounded-xl">
+                    <div class="text-center text-gray-400 py-12">
+                        <div class="text-4xl mb-2">💭</div>
+                        <p>Ask anything about the page!</p>
+                    </div>
+                </div>
+                <div class="flex gap-3">
+                    <input type="text" id="chat-input" placeholder="Type your question here..." 
+                           class="flex-1 px-4 py-3 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none transition-colors"
+                           onkeypress="if(event.key==='Enter') sendMessage()">
+                    <button onclick="sendMessage()" 
+                            class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-medium hover:shadow-lg transition-all duration-200">
+                        Send
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature Cards (shown initially) -->
+        <div id="feature-cards" class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                <div class="w-16 h-16 bg-gradient-to-br from-blue-100 to-indigo-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+                    🎯
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Age-Appropriate</h3>
+                <p class="text-gray-600">Explanations tailored to your comprehension level, from age 8 to adult</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                <div class="w-16 h-16 bg-gradient-to-br from-purple-100 to-pink-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+                    🔊
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Audio Support</h3>
+                <p class="text-gray-600">Listen to explanations with adjustable speed and natural voice</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-100 hover:shadow-xl transition-all duration-300">
+                <div class="w-16 h-16 bg-gradient-to-br from-green-100 to-emerald-100 rounded-2xl flex items-center justify-center text-3xl mb-4">
+                    ♿
+                </div>
+                <h3 class="text-xl font-semibold text-gray-900 mb-2">Fully Accessible</h3>
+                <p class="text-gray-600">Keyboard navigation, screen reader support, and high contrast mode</p>
+            </div>
+        </div>
+    </main>
+
+    
+
+    <!-- Simple Settings Modal -->
+    <div id="settings-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeSettings()">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-8 transform transition-all">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-gray-900">⚙️ Settings</h2>
+                <button onclick="closeSettings()" class="text-gray-400 hover:text-gray-600 text-3xl leading-none">&times;</button>
+            </div>
+            <div class="space-y-4">
+                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
+                    <div>
+                        <div class="font-semibold text-gray-900">High Contrast Mode</div>
+                        <div class="text-sm text-gray-600">Better visibility</div>
+                    </div>
+                    <input type="checkbox" id="high-contrast" onchange="toggleHighContrast()" class="w-6 h-6 rounded accent-primary-600">
+                </label>
+                <label class="flex items-center justify-between p-4 bg-gray-50 rounded-xl cursor-pointer hover:bg-gray-100 transition-colors">
+                    <div>
+                        <div class="font-semibold text-gray-900">Large Text</div>
+                        <div class="text-sm text-gray-600">Increase font size</div>
+                    </div>
+                    <input type="checkbox" id="large-text" onchange="toggleLargeText()" class="w-6 h-6 rounded accent-primary-600">
+                </label>
+            </div>
+            <button onclick="closeSettings()" class="w-full mt-6 px-6 py-3 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-xl font-semibold hover:shadow-lg transition-all">
+                Save & Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Tips Toast -->
+    <div id="quick-tips-toast" class="fixed top-20 right-6 bg-white rounded-2xl shadow-2xl p-6 max-w-sm hidden z-50 border-2 border-primary-200">
+        <div class="flex items-start justify-between mb-4">
+            <h3 class="text-lg font-bold text-gray-900">💡 Quick Tips</h3>
+            <button onclick="closeQuickTips()" class="text-gray-400 hover:text-gray-600 text-2xl leading-none">&times;</button>
+        </div>
+        <div class="space-y-3 text-sm">
+            <div class="flex items-start gap-2">
+                <span class="text-lg">⚡</span>
+                <span><strong>Try Demo:</strong> Click pink button to see examples</span>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="text-lg">⌨️</span>
+                <span><strong>Space:</strong> Play/Pause audio</span>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="text-lg">🎤</span>
+                <span><strong>Voice:</strong> Click mic to ask questions</span>
+            </div>
+            <div class="flex items-start gap-2">
+                <span class="text-lg">🎯</span>
+                <span><strong>Region:</strong> Select specific areas to explain</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast container -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 space-y-3"></div>
+
+    <!-- Floating Upload Button -->
+    <button id="floating-upload-btn" 
+            onclick="document.getElementById('file-input').click()" 
+            class="hidden fixed bottom-8 right-8 w-16 h-16 bg-gradient-to-r from-primary-600 to-primary-700 text-white rounded-full shadow-2xl hover:shadow-primary-300 hover:scale-110 transition-all duration-200 z-40 flex items-center justify-center text-3xl font-bold"
+            aria-label="Upload more files"
+            title="Upload more files">
+        +
+    </button>
+
+    <script src="app.js"></script>
+</body>
+</html>
